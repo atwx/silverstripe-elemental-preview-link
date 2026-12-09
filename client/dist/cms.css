@@ -22,3 +22,12 @@
   transform-origin: 0 0;
   max-width: none;
 }
+
+/* Eye button next to the "..." menu of each block: shows the block in the preview. */
+.element-editor-header__actions .eplink-jump {
+  margin-right: 4px;
+}
+
+.element-editor-header__actions .eplink-jump::before {
+  margin: 0;
+}

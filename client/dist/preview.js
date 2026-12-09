@@ -1,11 +1,14 @@
 /**
  * Runs inside the CMS preview iframe. Links the rendered blocks with the Elemental
  * block list of the surrounding CMS:
- *  - hovering a block in the preview outlines it and shows an "edit" badge,
- *    clicking the badge scrolls to the block in the list and opens it;
- *  - hovering a block in the CMS list outlines it in the preview.
+ *  - hovering a block in the preview outlines it and shows a badge; clicking the
+ *    badge scrolls the block list to that block (window.ElementalPreviewLinkCms,
+ *    see cms.js);
+ *  - hovering a block in the CMS list outlines it in the preview (no scrolling);
+ *  - window.ElementalPreviewLinkPreview.reveal(id) scrolls the preview to a block,
+ *    used by the eye button in the block list.
  *
- * Block data (anchor -> id, label, edit link) is written by
+ * Block data (anchor -> id, label, page edit link) is written by
  * ElementControllerPreviewExtension into window.ElementalPreviewLink.
  * No build step: plain ES2017.
  */
@@ -26,11 +29,25 @@
     return;
   }
 
+  function cms() {
+    return cmsWindow.ElementalPreviewLinkCms || null;
+  }
+
+  function t(key, fallback) {
+    var api = cms();
+    return api ? api.t(key) : fallback;
+  }
+
   var blocksByAnchor = data.blocks;
   var anchorById = {};
   Object.keys(blocksByAnchor).forEach(function (anchor) {
     anchorById[blocksByAnchor[anchor].id] = anchor;
   });
+
+  function nodeForId(id) {
+    var anchor = anchorById[id];
+    return anchor ? document.getElementById(anchor) : null;
+  }
 
   // --- Overlay ---------------------------------------------------------------
 
@@ -47,6 +64,7 @@
   document.body.appendChild(badge);
 
   var current = null; // { node, block }
+  var hideTimer = null;
 
   function blockNodeFor(target) {
     for (var node = target; node && node !== document.body; node = node.parentElement) {
@@ -91,16 +109,18 @@
   }
 
   function show(node, withBadge) {
+    window.clearTimeout(hideTimer);
     var block = blocksByAnchor[node.id];
     current = { node: node, block: block };
     outline.hidden = false;
     badge.hidden = !withBadge;
-    badge.textContent = '✎ ' + block.label;
-    badge.title = 'Diesen Block im Editor öffnen';
+    badge.textContent = '☰ ' + block.label;
+    badge.title = t('showInList', 'Show this block in the block list');
     place();
   }
 
   function hide() {
+    window.clearTimeout(hideTimer);
     current = null;
     outline.hidden = true;
     badge.hidden = true;
@@ -123,104 +143,42 @@
   window.addEventListener('scroll', place, { passive: true });
   window.addEventListener('resize', place);
 
+  // Preview -> block list: only scroll there, don't open the block.
   badge.addEventListener('click', function (event) {
     event.preventDefault();
     event.stopPropagation();
-    if (current) {
-      openInEditor(current.block);
+    var api = cms();
+    if (current && api) {
+      api.reveal(current.block.id, current.block.pageEditLink);
     }
   });
 
-  // --- Preview -> CMS -------------------------------------------------------
+  // --- Block list -> preview ---------------------------------------------------
 
-  function isHidden(node) {
-    return node.offsetParent === null && cmsWindow.getComputedStyle(node).position !== 'fixed';
-  }
-
-  /**
-   * Shows the CMS edit form next to the preview if only the preview is visible,
-   * and activates the tab that contains the block list.
-   */
-  function revealInCms(node) {
-    var $ = cmsWindow.jQuery;
-    if (isHidden(node) && $) {
-      try {
-        $('.cms-preview').entwine('ss.preview').changeMode('split');
-      } catch (e) { /* not available */ }
-    }
-    var pane = node.closest('.tab-pane');
-    if (pane && pane.id && isHidden(node)) {
-      var tabLink = cmsDocument.querySelector('a[href="#' + pane.id + '"]');
-      if (tabLink) {
-        tabLink.click();
+  window.ElementalPreviewLinkPreview = {
+    /**
+     * Scrolls the preview to the block and outlines it for a moment.
+     */
+    reveal: function (id) {
+      var node = nodeForId(id);
+      if (!node) {
+        return;
       }
+      node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      show(node, false);
+      hideTimer = window.setTimeout(hide, 2500);
     }
-  }
+  };
 
-  function openInEditor(block) {
-    var node = cmsDocument.getElementById('element-' + block.id);
-    if (!node) {
-      // The block list is not shown (e.g. another record is being edited): open the block.
-      if (block.editLink) {
-        navigateCms(block.editLink);
-      }
-      return;
-    }
-
-    revealInCms(node);
-    node.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    flash(node);
-
-    var expandable = node.classList.contains('element-editor__element--expandable');
-    var expanded = !!node.querySelector('.font-icon-up-open-big');
-    if (expandable && expanded) {
-      return;
-    }
-    // Let the user see which block it is before it opens (or the form is loaded).
-    window.setTimeout(function () {
-      node.click();
-    }, expandable ? 300 : 700);
-  }
-
-  function flash(node) {
-    node.classList.remove('eplink-flash');
-    void node.offsetWidth; // restart the animation
-    node.classList.add('eplink-flash');
-    window.setTimeout(function () {
-      node.classList.remove('eplink-flash');
-    }, 2000);
-  }
-
-  function navigateCms(link) {
-    var $ = cmsWindow.jQuery;
-    try {
-      $('.cms-container').entwine('.ss').loadPanel(link);
-    } catch (e) {
-      cmsWindow.location.href = link;
-    }
-  }
-
-  // --- CMS -> Preview -------------------------------------------------------
-
-  function isInView(node) {
-    var rect = node.getBoundingClientRect();
-    return rect.bottom > 40 && rect.top < window.innerHeight - 40;
-  }
-
+  // Hovering a block in the list outlines it in the preview, without scrolling.
   function onCmsOver(event) {
     var item = event.target.closest && event.target.closest('.element-editor__element');
     if (!item) {
       return;
     }
-    var id = item.id.replace(/^element-/, '');
-    var anchor = anchorById[id];
-    var node = anchor && document.getElementById(anchor);
-    if (!node) {
-      return;
-    }
-    show(node, false);
-    if (!isInView(node)) {
-      node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var node = nodeForId(item.id.replace(/^element-/, ''));
+    if (node) {
+      show(node, false);
     }
   }
 

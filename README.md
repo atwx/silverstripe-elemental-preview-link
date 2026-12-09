@@ -3,13 +3,14 @@
 Links the standard **CMS preview pane** with the **Elemental block list**, so editors
 can see which block they are editing:
 
-- **Preview → list:** hovering a block in the preview outlines it and shows an
-  "✎ Type: Title" badge. Clicking the badge scrolls the block list to that block,
-  highlights it and opens it (inline-editable blocks expand, other blocks open their
-  edit form). If the block list is not shown (e.g. while another block is being
-  edited), the block's edit form is opened directly.
-- **List → preview:** hovering a block in the CMS list outlines it in the preview and
-  scrolls the preview to it.
+- **Preview → list:** hovering a block in the preview outlines it and shows a
+  "☰ Type: Title" badge. Clicking the badge scrolls the block list to that block and
+  highlights it, without opening it. If the block list is not shown (e.g. while a
+  block's own edit form is open), the page's edit form is loaded first; the list and
+  the reloaded preview are then scrolled to the block.
+- **List → preview:** hovering a block in the CMS list outlines it in the preview
+  (without scrolling). An eye button next to each block's "…" menu scrolls the
+  preview to the block.
 - **Scaled desktop preview:** in the preview size "Auto" (the default), the page is
   rendered at desktop width (1280px) and scaled down to the width of the preview
   pane, instead of showing the mobile layout of a narrow pane. The sizes Desktop,
@@ -19,7 +20,7 @@ can see which block they are editing:
 It also ships a small helper for **meaningful block summaries** (text plus thumbnail)
 in the block list, instead of "3 Kacheln" or "No preview available".
 
-No build step, no template changes, no JS dependencies.
+No build step, no template changes; the JS uses only what the CMS already loads (jQuery/entwine).
 
 ## Requirements
 
@@ -38,7 +39,7 @@ Then flush. Nothing else is needed for the preview link.
 
 - `ElementControllerPreviewExtension` hooks into `ElementController::forTemplate()`.
   Only when the page is rendered in the CMS preview (`?CMSPreview=1`) for a user with
-  CMS access, it records every rendered block (anchor, ID, label, CMS edit link) in
+  CMS access, it records every rendered block (anchor, ID, label, edit link of its page) in
   `window.ElementalPreviewLink` and loads `client/dist/preview.js` + `preview.css`.
 - Blocks are found in the preview by their **anchor**, i.e. the `id="$Anchor"` of
   Elemental's `ElementHolder` template. If your project overrides `ElementHolder.ss`,
@@ -46,8 +47,10 @@ Then flush. Nothing else is needed for the preview link.
 - `preview.js` runs inside the preview iframe and talks to the surrounding CMS window
   (same origin). In the block list each block has the DOM ID `element-{ID}`.
 - `client/dist/cms.js` + `cms.css` (loaded in the CMS) scale the preview iframe
-  (entwine + ResizeObserver on `.preview-device-inner`) and style the highlight of
-  the opened block.
+  (entwine + ResizeObserver on `.preview-device-inner`), add the eye buttons to the
+  block list (MutationObserver, as the list is rendered by React) and scroll the list
+  to a block (`window.ElementalPreviewLinkCms.reveal()`, called by `preview.js`).
+- Labels are English and German, following the CMS user's locale.
 
 Public visitors never get the script or the block data.
 

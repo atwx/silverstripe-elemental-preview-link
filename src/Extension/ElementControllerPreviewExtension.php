@@ -11,7 +11,7 @@ use SilverStripe\View\Requirements;
 
 /**
  * While a page is rendered inside the CMS preview pane (?CMSPreview=1), records every
- * rendered block (anchor, ID, label, CMS edit link) and loads the preview script that
+ * rendered block (anchor, ID, label, CMS edit link of its page) and loads the preview script that
  * links the preview with the Elemental block list in the surrounding CMS.
  *
  * Blocks are found in the preview by their anchor, i.e. the `id="$Anchor"` of
@@ -24,7 +24,7 @@ class ElementControllerPreviewExtension extends Extension
     /**
      * Blocks rendered in this request, keyed by anchor.
      *
-     * @var array<string, array{id: int, label: string, editLink: ?string}>
+     * @var array<string, array{id: int, label: string, pageEditLink: ?string}>
      */
     protected static array $renderedBlocks = [];
 
@@ -47,7 +47,7 @@ class ElementControllerPreviewExtension extends Extension
         self::$renderedBlocks[$element->getAnchor()] = [
             'id' => (int) $element->ID,
             'label' => self::labelFor($element),
-            'editLink' => $element->CMSEditLink() ?: null,
+            'pageEditLink' => self::pageEditLinkFor($element),
         ];
 
         // Requirements are written into the page after the template is rendered, so
@@ -75,6 +75,18 @@ class ElementControllerPreviewExtension extends Extension
                 && Permission::check('CMS_ACCESS_CMSMain');
         }
         return self::$active;
+    }
+
+    /**
+     * CMS edit link of the page that holds the block, to get back to its block list.
+     */
+    private static function pageEditLinkFor(BaseElement $element): ?string
+    {
+        $page = $element->getPage();
+        if (!$page || !$page->hasMethod('CMSEditLink')) {
+            return null;
+        }
+        return $page->CMSEditLink() ?: null;
     }
 
     private static function labelFor(BaseElement $element): string
