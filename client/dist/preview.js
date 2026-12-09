@@ -57,10 +57,24 @@
     return null;
   }
 
+  /**
+   * Scale of this preview in the CMS (< 1 when the CMS shows a scaled-down desktop
+   * preview), used to keep the badge and outline readable.
+   */
+  function previewScale() {
+    var frame = window.frameElement;
+    if (!frame || !window.innerWidth) {
+      return 1;
+    }
+    var scale = frame.getBoundingClientRect().width / window.innerWidth;
+    return scale > 0 && scale < 1 ? scale : 1;
+  }
+
   function place() {
     if (!current) {
       return;
     }
+    var scale = previewScale();
     var rect = current.node.getBoundingClientRect();
     var top = rect.top + window.scrollY;
     var left = rect.left + window.scrollX;
@@ -68,9 +82,12 @@
     outline.style.left = left + 'px';
     outline.style.width = rect.width + 'px';
     outline.style.height = rect.height + 'px';
+    outline.style.borderWidth = 2 / scale + 'px';
     // Keep the badge visible while the block's top edge is scrolled out of view.
-    badge.style.top = Math.max(top, window.scrollY) + 8 + 'px';
-    badge.style.left = left + 8 + 'px';
+    badge.style.top = Math.max(top, window.scrollY) + 8 / scale + 'px';
+    badge.style.left = left + 8 / scale + 'px';
+    badge.style.transform = scale < 1 ? 'scale(' + 1 / scale + ')' : '';
+    badge.style.maxWidth = (rect.width * scale - 16) + 'px';
   }
 
   function show(node, withBadge) {

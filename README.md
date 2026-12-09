@@ -10,6 +10,11 @@ can see which block they are editing:
   edited), the block's edit form is opened directly.
 - **List → preview:** hovering a block in the CMS list outlines it in the preview and
   scrolls the preview to it.
+- **Scaled desktop preview:** in the preview size "Auto" (the default), the page is
+  rendered at desktop width (1280px) and scaled down to the width of the preview
+  pane, instead of showing the mobile layout of a narrow pane. The sizes Desktop,
+  Tablet and Mobile are unchanged. A project can set another width with
+  `window.ElementalPreviewLinkDesktopWidth` in a CMS script.
 
 It also ships a small helper for **meaningful block summaries** (text plus thumbnail)
 in the block list, instead of "3 Kacheln" or "No preview available".
@@ -40,7 +45,9 @@ Then flush. Nothing else is needed for the preview link.
   keep `id="$Anchor"` on the wrapper.
 - `preview.js` runs inside the preview iframe and talks to the surrounding CMS window
   (same origin). In the block list each block has the DOM ID `element-{ID}`.
-- `client/dist/cms.css` (loaded in the CMS) styles the highlight of the opened block.
+- `client/dist/cms.js` + `cms.css` (loaded in the CMS) scale the preview iframe
+  (entwine + ResizeObserver on `.preview-device-inner`) and style the highlight of
+  the opened block.
 
 Public visitors never get the script or the block data.
 

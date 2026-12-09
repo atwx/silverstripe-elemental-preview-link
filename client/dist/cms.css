@@ -12,3 +12,13 @@
 .element-editor__element.eplink-flash {
   animation: eplink-flash 2s ease-out;
 }
+
+/* Preview iframe rendered at desktop width and scaled down to the pane (see cms.js). */
+.cms-preview .preview-device-inner.eplink-scaled {
+  overflow: hidden;
+}
+
+.cms-preview .preview-device-inner.eplink-scaled iframe {
+  transform-origin: 0 0;
+  max-width: none;
+}

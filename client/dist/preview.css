@@ -12,7 +12,7 @@
 .eplink-badge {
   position: absolute;
   z-index: 2147483647;
-  max-width: 60vw;
+  transform-origin: 0 0;
   margin: 0;
   padding: 4px 10px;
   overflow: hidden;
