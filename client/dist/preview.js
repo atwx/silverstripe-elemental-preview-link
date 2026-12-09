@@ -97,13 +97,26 @@
 
   var activeNode = null;
 
-  function placeBox(box, node, scale) {
+  /**
+   * Positions a frame around the node, with the border outside the block so it
+   * doesn't cover its content. Horizontally it is kept inside the page, as many
+   * blocks span the full width.
+   */
+  function frame(box, node, border) {
     var rect = node.getBoundingClientRect();
-    box.style.top = rect.top + window.scrollY + 'px';
-    box.style.left = rect.left + window.scrollX + 'px';
-    box.style.width = rect.width + 'px';
-    box.style.height = rect.height + 'px';
-    box.style.borderWidth = 3 / scale + 'px';
+    var pageWidth = document.documentElement.clientWidth;
+    var left = Math.max(rect.left - border, 0);
+    var right = Math.min(rect.right + border, pageWidth);
+    box.style.top = rect.top + window.scrollY - border + 'px';
+    box.style.left = left + window.scrollX + 'px';
+    box.style.width = Math.max(right - left, 0) + 'px';
+    box.style.height = rect.height + 2 * border + 'px';
+    box.style.borderWidth = border + 'px';
+    return rect;
+  }
+
+  function placeBox(box, node, scale) {
+    frame(box, node, 3 / scale);
   }
 
   function placeActive() {
@@ -118,14 +131,9 @@
       return;
     }
     var scale = previewScale();
-    var rect = current.node.getBoundingClientRect();
+    var rect = frame(outline, current.node, 2 / scale);
     var top = rect.top + window.scrollY;
-    var left = rect.left + window.scrollX;
-    outline.style.top = top + 'px';
-    outline.style.left = left + 'px';
-    outline.style.width = rect.width + 'px';
-    outline.style.height = rect.height + 'px';
-    outline.style.borderWidth = 2 / scale + 'px';
+    var left = Math.max(rect.left, 0) + window.scrollX;
     // Keep the badge visible while the block's top edge is scrolled out of view.
     badge.style.top = Math.max(top, window.scrollY) + 8 / scale + 'px';
     badge.style.left = left + 8 / scale + 'px';
