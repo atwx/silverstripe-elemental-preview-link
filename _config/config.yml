@@ -1,0 +1,14 @@
+---
+Name: elemental-preview-link
+After:
+  - '#elementalconfig'
+---
+# Collects the rendered blocks while the page is shown inside the CMS preview pane.
+DNADesign\Elemental\Controllers\ElementController:
+  extensions:
+    - Atwx\ElementalPreviewLink\Extension\ElementControllerPreviewExtension
+
+# Styles for the highlighted block in the CMS block list.
+SilverStripe\Admin\LeftAndMain:
+  extra_requirements_css:
+    - 'atwx/silverstripe-elemental-preview-link:client/dist/cms.css'

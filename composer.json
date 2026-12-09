@@ -1,0 +1,22 @@
+{
+    "name": "atwx/silverstripe-elemental-preview-link",
+    "type": "silverstripe-vendormodule",
+    "description": "Links the Silverstripe CMS preview pane with the Elemental block list: click a block in the preview to edit it, hover a block in the list to highlight it in the preview. Plus a helper for richer block summaries.",
+    "license": "BSD-3-Clause",
+    "keywords": ["silverstripe", "elemental", "preview", "cms"],
+    "authors": [{"name": "atwx", "homepage": "https://github.com/atwx"}],
+    "require": {
+        "php": "^8.3",
+        "silverstripe/framework": "^6",
+        "silverstripe/admin": "^3",
+        "dnadesign/silverstripe-elemental": "^6"
+    },
+    "autoload": {
+        "psr-4": {"Atwx\\ElementalPreviewLink\\": "src/"}
+    },
+    "extra": {
+        "expose": ["client/dist"]
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

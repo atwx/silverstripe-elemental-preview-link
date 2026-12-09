@@ -1,0 +1,76 @@
+# Silverstripe Elemental Preview Link
+
+Links the standard **CMS preview pane** with the **Elemental block list**, so editors
+can see which block they are editing:
+
+- **Preview → list:** hovering a block in the preview outlines it and shows an
+  "✎ Type: Title" badge. Clicking the badge scrolls the block list to that block,
+  highlights it and opens it (inline-editable blocks expand, other blocks open their
+  edit form). If the block list is not shown (e.g. while another block is being
+  edited), the block's edit form is opened directly.
+- **List → preview:** hovering a block in the CMS list outlines it in the preview and
+  scrolls the preview to it.
+
+It also ships a small helper for **meaningful block summaries** (text plus thumbnail)
+in the block list, instead of "3 Kacheln" or "No preview available".
+
+No build step, no template changes, no JS dependencies.
+
+## Requirements
+
+- Silverstripe CMS 6
+- dnadesign/silverstripe-elemental ^6
+
+## Installation
+
+```bash
+composer require atwx/silverstripe-elemental-preview-link
+```
+
+Then flush. Nothing else is needed for the preview link.
+
+## How it works
+
+- `ElementControllerPreviewExtension` hooks into `ElementController::forTemplate()`.
+  Only when the page is rendered in the CMS preview (`?CMSPreview=1`) for a user with
+  CMS access, it records every rendered block (anchor, ID, label, CMS edit link) in
+  `window.ElementalPreviewLink` and loads `client/dist/preview.js` + `preview.css`.
+- Blocks are found in the preview by their **anchor**, i.e. the `id="$Anchor"` of
+  Elemental's `ElementHolder` template. If your project overrides `ElementHolder.ss`,
+  keep `id="$Anchor"` on the wrapper.
+- `preview.js` runs inside the preview iframe and talks to the surrounding CMS window
+  (same origin). In the block list each block has the DOM ID `element-{ID}`.
+- `client/dist/cms.css` (loaded in the CMS) styles the highlight of the opened block.
+
+Public visitors never get the script or the block data.
+
+## Block summaries
+
+Elemental shows `content` (plain text) and `fileURL`/`fileTitle` (thumbnail) of the
+block schema in the block list. `BlockSummary` fills them:
+
+```php
+use Atwx\ElementalPreviewLink\Summary\BlockSummary;
+
+protected function provideBlockSchema()
+{
+    return BlockSummary::apply(
+        parent::provideBlockSchema(),
+        // "3 Kacheln: Anna · Bernd · Clara"
+        BlockSummary::titles($this->Tiles()->column('Title'), 'Kacheln') ?: 'Keine Kacheln',
+        // first image of the tiles, as thumbnail
+        BlockSummary::firstImage($this->Tiles())
+    );
+}
+```
+
+- `BlockSummary::apply($schema, ?string $text, ?Image $image)` sets text and thumbnail;
+  empty values leave the schema unchanged.
+- `BlockSummary::text($htmlOrText, $maxLength = 160)` plain, whitespace-collapsed,
+  shortened text.
+- `BlockSummary::titles($titles, $pluralLabel)` "n Label: A · B · C", skipping empty titles.
+- `BlockSummary::firstImage($records, $relation = 'Image')` first existing image of a list.
+
+## License
+
+BSD-3-Clause
