@@ -7,7 +7,7 @@
  *    fit the pane. The width is DEFAULT_WIDTH unless a project sets
  *    window.ElementalPreviewLinkDesktopWidth.
  *
- * 2. Block list -> preview: an eye button next to each block's "..." menu scrolls
+ * 2. Block list -> preview: clicking the type icon left of a block's title scrolls
  *    the preview to that block (see preview.js, window.ElementalPreviewLinkPreview).
  *
  * 3. Preview -> block list: window.ElementalPreviewLinkCms.reveal() scrolls the
@@ -153,41 +153,48 @@
     }
   }
 
-  function addJumpButton(item) {
-    var actions = item.querySelector('.element-editor-header__actions');
-    if (!actions || actions.querySelector('.eplink-jump')) {
+  // The block's type icon (left of its title) shows the block in the preview.
+  function linkIcon(item) {
+    var icon = item.querySelector('.element-editor-header__icon-container');
+    if (!icon || icon.classList.contains('eplink-jump')) {
       return;
     }
     var id = item.id.replace(/^element-/, '');
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'eplink-jump btn btn-sm btn--no-text btn-secondary font-icon-eye';
-    button.title = t('showInPreview');
-    button.setAttribute('aria-label', t('showInPreview'));
-    // Native listener on the button itself: it runs before React's handler on the
+    icon.classList.add('eplink-jump');
+    icon.setAttribute('role', 'button');
+    icon.setAttribute('tabindex', '0');
+    icon.title = t('showInPreview');
+    icon.setAttribute('aria-label', t('showInPreview'));
+    // Native listeners on the icon itself: they run before React's handler on the
     // block (which would expand the block or open its edit form).
-    button.addEventListener('click', function (event) {
+    icon.addEventListener('click', function (event) {
       event.preventDefault();
       event.stopPropagation();
       showInPreview(id);
     });
-    button.addEventListener('keyup', function (event) {
+    icon.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        event.stopPropagation();
+        showInPreview(id);
+      }
+    });
+    icon.addEventListener('keyup', function (event) {
       event.stopPropagation();
     });
-    actions.insertBefore(button, actions.firstChild);
   }
 
-  function addJumpButtons() {
+  function linkIcons() {
     if (!document.querySelector('.cms-preview')) {
       return;
     }
     var items = document.querySelectorAll('.element-editor__element[id^="element-"]');
     for (var i = 0; i < items.length; i++) {
-      addJumpButton(items[i]);
+      linkIcon(items[i]);
     }
   }
 
-  // The block list is rendered by React, also after every save: keep adding buttons.
+  // The block list is rendered by React, also after every save: keep linking icons.
   var scheduled = false;
   new MutationObserver(function () {
     if (scheduled) {
@@ -196,7 +203,7 @@
     scheduled = true;
     window.requestAnimationFrame(function () {
       scheduled = false;
-      addJumpButtons();
+      linkIcons();
     });
   }).observe(document.documentElement, { childList: true, subtree: true });
 

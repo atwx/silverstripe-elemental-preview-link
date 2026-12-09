@@ -4,12 +4,12 @@ Links the standard **CMS preview pane** with the **Elemental block list**, so ed
 can see which block they are editing:
 
 - **Preview → list:** hovering a block in the preview outlines it and shows a
-  "☰ Type: Title" badge. Clicking the badge scrolls the block list to that block and
+  "☰" badge that unfolds to "Type: Title" on hover. Clicking the badge scrolls the block list to that block and
   highlights it, without opening it. If the block list is not shown (e.g. while a
   block's own edit form is open), the page's edit form is loaded first; the list and
   the reloaded preview are then scrolled to the block.
 - **List → preview:** hovering a block in the CMS list outlines it in the preview
-  (without scrolling). An eye button next to each block's "…" menu scrolls the
+  (without scrolling). Clicking the type icon left of a block's title scrolls the
   preview to the block.
 - **Block being edited:** while a block's own edit form is open, the preview
   centers that block, outlines it and dims the rest of the page.
@@ -49,7 +49,7 @@ Then flush. Nothing else is needed for the preview link.
 - `preview.js` runs inside the preview iframe and talks to the surrounding CMS window
   (same origin). In the block list each block has the DOM ID `element-{ID}`.
 - `client/dist/cms.js` + `cms.css` (loaded in the CMS) scale the preview iframe
-  (entwine + ResizeObserver on `.preview-device-inner`), add the eye buttons to the
+  (entwine + ResizeObserver on `.preview-device-inner`), link the type icons in the
   block list (MutationObserver, as the list is rendered by React) and scroll the list
   to a block (`window.ElementalPreviewLinkCms.reveal()`, called by `preview.js`).
 - Labels are English and German, following the CMS user's locale.

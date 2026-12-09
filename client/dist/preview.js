@@ -6,7 +6,7 @@
  *    see cms.js);
  *  - hovering a block in the CMS list outlines it in the preview (no scrolling);
  *  - window.ElementalPreviewLinkPreview.reveal(id) scrolls the preview to a block,
- *    used by the eye button in the block list;
+ *    used by the block type icons in the block list;
  *  - while a block's own edit form is open in the CMS, that block stays highlighted.
  *
  * Block data (anchor -> id, label, page edit link) is written by
@@ -68,6 +68,13 @@
 
   document.body.appendChild(activeOutline);
   document.body.appendChild(outline);
+  var badgeIcon = document.createElement('span');
+  badgeIcon.className = 'eplink-badge__icon';
+  badgeIcon.textContent = '☰';
+  var badgeLabel = document.createElement('span');
+  badgeLabel.className = 'eplink-badge__label';
+  badge.appendChild(badgeIcon);
+  badge.appendChild(badgeLabel);
   document.body.appendChild(badge);
 
   var current = null; // { node, block }
@@ -147,7 +154,9 @@
     current = { node: node, block: block };
     outline.hidden = false;
     badge.hidden = !withBadge;
-    badge.textContent = '☰ ' + block.label;
+    // Only the icon is shown; the label unfolds when hovering the badge.
+    badgeLabel.textContent = block.label;
+    badge.setAttribute('aria-label', block.label);
     badge.title = t('showInList', 'Show this block in the block list');
     place();
   }
@@ -160,7 +169,7 @@
   }
 
   document.addEventListener('mouseover', function (event) {
-    if (event.target === badge) {
+    if (badge.contains(event.target)) {
       return;
     }
     var node = blockNodeFor(event.target);

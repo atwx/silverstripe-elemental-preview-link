@@ -14,7 +14,7 @@
   z-index: 2147483647;
   transform-origin: 0 0;
   margin: 0;
-  padding: 4px 10px;
+  padding: 4px 9px;
   overflow: hidden;
   border: 0;
   border-radius: 3px;
@@ -30,6 +30,17 @@
 .eplink-badge:hover,
 .eplink-badge:focus-visible {
   background: #005a9e;
+}
+
+/* Collapsed to the icon; the block's name shows when hovering the badge. */
+.eplink-badge__label {
+  display: none;
+  margin-left: 6px;
+}
+
+.eplink-badge:hover .eplink-badge__label,
+.eplink-badge:focus-visible .eplink-badge__label {
+  display: inline;
 }
 
 /* Block whose edit form is open in the CMS; the rest of the page is dimmed. */
