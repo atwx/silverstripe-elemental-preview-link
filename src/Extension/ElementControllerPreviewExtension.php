@@ -47,6 +47,7 @@ class ElementControllerPreviewExtension extends Extension
         self::$renderedBlocks[$element->getAnchor()] = [
             'id' => (int) $element->ID,
             'label' => self::labelFor($element),
+            'icon' => (string) $element->config()->get('icon'),
             'pageEditLink' => self::pageEditLinkFor($element),
         ];
 

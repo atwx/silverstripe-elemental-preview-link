@@ -14,7 +14,7 @@
   z-index: 2147483647;
   transform-origin: 0 0;
   margin: 0;
-  padding: 4px 9px;
+  padding: 4px;
   overflow: hidden;
   border: 0;
   border-radius: 3px;
@@ -32,10 +32,29 @@
   background: #005a9e;
 }
 
+/* Block type icon (image from the CMS icon styles) on a white tile. */
+.eplink-badge__icon {
+  display: inline-block;
+  min-width: 22px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.eplink-badge__icon--image {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  background-color: #fff;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 18px 18px;
+}
+
 /* Collapsed to the icon; the block's name shows when hovering the badge. */
 .eplink-badge__label {
   display: none;
-  margin-left: 6px;
+  margin: 0 6px;
+  vertical-align: middle;
 }
 
 .eplink-badge:hover .eplink-badge__label,

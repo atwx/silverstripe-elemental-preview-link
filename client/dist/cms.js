@@ -286,8 +286,32 @@
     }, 150);
   }
 
+  // Image of a block type icon (CSS class), as the CMS styles it. The preview can't
+  // load the CMS icon styles, so it shows the resolved image instead.
+  var iconImages = {};
+  function iconImage(iconClass) {
+    if (!iconClass || !/^[\w-]+( [\w-]+)*$/.test(iconClass)) {
+      return null;
+    }
+    if (!(iconClass in iconImages)) {
+      var probe = document.createElement('span');
+      probe.className = iconClass;
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:absolute;left:-9999px;top:0;';
+      document.body.appendChild(probe);
+      var image = window.getComputedStyle(probe).backgroundImage;
+      if (!image || image === 'none') {
+        image = window.getComputedStyle(probe, '::before').backgroundImage;
+      }
+      document.body.removeChild(probe);
+      iconImages[iconClass] = image && image !== 'none' ? image : null;
+    }
+    return iconImages[iconClass];
+  }
+
   window.ElementalPreviewLinkCms = {
     t: t,
+    iconImage: iconImage,
 
     /**
      * Scrolls the block list to the block and highlights it, without opening it.

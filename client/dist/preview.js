@@ -156,6 +156,12 @@
     badge.hidden = !withBadge;
     // Only the icon is shown; the label unfolds when hovering the badge.
     badgeLabel.textContent = block.label;
+    // The block type's icon, as in the block list (a generic one for font icons).
+    var api = cms();
+    var image = api && api.iconImage ? api.iconImage(block.icon) : null;
+    badgeIcon.style.backgroundImage = image || '';
+    badgeIcon.textContent = image ? '' : '☰';
+    badgeIcon.classList.toggle('eplink-badge__icon--image', !!image);
     badge.setAttribute('aria-label', block.label);
     badge.title = t('showInList', 'Show this block in the block list');
     place();

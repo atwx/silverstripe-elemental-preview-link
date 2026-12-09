@@ -4,7 +4,7 @@ Links the standard **CMS preview pane** with the **Elemental block list**, so ed
 can see which block they are editing:
 
 - **Preview → list:** hovering a block in the preview outlines it and shows a
-  "☰" badge that unfolds to "Type: Title" on hover. Clicking the badge scrolls the block list to that block and
+  badge with the block type's icon (as in the block list) that unfolds to "Type: Title" on hover. Clicking the badge scrolls the block list to that block and
   highlights it, without opening it. If the block list is not shown (e.g. while a
   block's own edit form is open), the page's edit form is loaded first; the list and
   the reloaded preview are then scrolled to the block.
