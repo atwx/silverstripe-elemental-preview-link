@@ -32,6 +32,18 @@
   background: #005a9e;
 }
 
+/* Block whose edit form is open in the CMS; the rest of the page is dimmed. */
+.eplink-active {
+  position: absolute;
+  z-index: 2147483645;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 3px solid #0071c4;
+  border-radius: 2px;
+  box-shadow: 0 0 0 100000px rgba(0, 0, 0, 0.2);
+}
+
+.eplink-active[hidden],
 .eplink-outline[hidden],
 .eplink-badge[hidden] {
   display: none;

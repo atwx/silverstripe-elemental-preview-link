@@ -11,6 +11,8 @@ can see which block they are editing:
 - **List → preview:** hovering a block in the CMS list outlines it in the preview
   (without scrolling). An eye button next to each block's "…" menu scrolls the
   preview to the block.
+- **Block being edited:** while a block's own edit form is open, the preview
+  centers that block, outlines it and dims the rest of the page.
 - **Scaled desktop preview:** in the preview size "Auto" (the default), the page is
   rendered at desktop width (1280px) and scaled down to the width of the preview
   pane, instead of showing the mobile layout of a narrow pane. The sizes Desktop,

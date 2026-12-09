@@ -6,7 +6,8 @@
  *    see cms.js);
  *  - hovering a block in the CMS list outlines it in the preview (no scrolling);
  *  - window.ElementalPreviewLinkPreview.reveal(id) scrolls the preview to a block,
- *    used by the eye button in the block list.
+ *    used by the eye button in the block list;
+ *  - while a block's own edit form is open in the CMS, that block stays highlighted.
  *
  * Block data (anchor -> id, label, page edit link) is written by
  * ElementControllerPreviewExtension into window.ElementalPreviewLink.
@@ -60,6 +61,12 @@
   badge.className = 'eplink-badge';
   badge.hidden = true;
 
+  // Block whose edit form is open in the CMS: stays highlighted.
+  var activeOutline = document.createElement('div');
+  activeOutline.className = 'eplink-active';
+  activeOutline.hidden = true;
+
+  document.body.appendChild(activeOutline);
   document.body.appendChild(outline);
   document.body.appendChild(badge);
 
@@ -88,7 +95,25 @@
     return scale > 0 && scale < 1 ? scale : 1;
   }
 
+  var activeNode = null;
+
+  function placeBox(box, node, scale) {
+    var rect = node.getBoundingClientRect();
+    box.style.top = rect.top + window.scrollY + 'px';
+    box.style.left = rect.left + window.scrollX + 'px';
+    box.style.width = rect.width + 'px';
+    box.style.height = rect.height + 'px';
+    box.style.borderWidth = 3 / scale + 'px';
+  }
+
+  function placeActive() {
+    if (activeNode) {
+      placeBox(activeOutline, activeNode, previewScale());
+    }
+  }
+
   function place() {
+    placeActive();
     if (!current) {
       return;
     }
@@ -151,6 +176,43 @@
     if (current && api) {
       api.reveal(current.block.id, current.block.pageEditLink);
     }
+  });
+
+  // --- Block being edited -----------------------------------------------------
+
+  /**
+   * ID of the block whose edit form is open in the CMS, from the CMS URL, e.g.
+   * admin/pages/edit/EditForm/27/field/ElementalArea/item/95/edit.
+   */
+  function editedBlockId() {
+    var match = /\/field\/ElementalArea\/item\/(\d+)(\/|$)/.exec(cmsWindow.location.pathname);
+    return match ? match[1] : null;
+  }
+
+  function markEditedBlock() {
+    var id = editedBlockId();
+    activeNode = id ? nodeForId(id) : null;
+    // Elemental's preview URL ends in #e{ID}: the browser keeps the block at the top
+    // edge while the page is still loading. Drop the fragment, we center it instead.
+    if (activeNode && window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    activeOutline.hidden = !activeNode;
+    if (activeNode) {
+      placeActive();
+      activeNode.scrollIntoView({ block: 'center' });
+    }
+  }
+
+  markEditedBlock();
+  // Images and fonts change the layout after load, and the browser jumps to the
+  // #anchor of the preview URL afterwards: center the block once more.
+  window.addEventListener('load', function () {
+    window.setTimeout(markEditedBlock, 300);
+  });
+  // The CMS may set the same preview URL with its #anchor again later.
+  window.addEventListener('hashchange', function () {
+    window.setTimeout(markEditedBlock, 50);
   });
 
   // --- Block list -> preview ---------------------------------------------------
